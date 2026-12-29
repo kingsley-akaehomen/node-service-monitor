@@ -11,7 +11,14 @@ A lightweight Node.js service monitoring application that exposes live process i
 - Environment and application port reporting
 - Docker and Docker Compose support
 - Built-in container health check
+- Persistent request and startup logging
+- Named Docker volume for application logs
+- Dedicated Docker bridge network
 - Runs as the non-root `node` user inside the production container
+
+## Dashboard Preview
+
+![Node Service Monitor dashboard](screenshots/service-monitor-dashboard.jpg)
 
 ## Technology Stack
 
@@ -29,14 +36,16 @@ node-service-monitor/
 │   ├── index.html        # Dashboard markup
 │   ├── style.css         # Dashboard styles
 │   └── script.js         # Dashboard API polling and rendering
+├── screenshots/
+│   └── service-monitor-dashboard.jpg
 ├── src/
-│   └── server.js         # Express server and API endpoints
+│   └── server.js         # Express server, API endpoints, and request logging
 ├── .dockerignore         # Files excluded from Docker build context
 ├── .env                  # Local environment configuration
 ├── .env.example          # Example environment configuration
 ├── .gitignore            # Git exclusions
 ├── Dockerfile            # Multi-stage production container image
-├── docker-compose.yml    # Docker Compose service configuration
+├── docker-compose.yaml   # Compose service, volume, network, and health configuration
 ├── package.json          # npm metadata, scripts, and dependencies
 └── package-lock.json     # Exact dependency versions
 ```
@@ -172,12 +181,33 @@ The Compose configuration maps:
 Host port 8081 -> Container port 3000
 ```
 
-To change the host port, update this entry in `docker-compose.yml`:
+To change the host port, update this entry in `docker-compose.yaml`:
 
 ```yaml
 ports:
   - "8081:3000"
 ```
+
+### Compose Storage and Networking
+
+The updated Compose configuration includes:
+
+- A named volume, `monitor-logs`, mounted at `/app/logs`
+- A bridge network named `monitor-network`
+- A health retry limit of `2` failures
+
+The volume keeps `/app/logs/application.log` available after the container is recreated. Docker Compose names the volume with the project prefix, for example `node-service-monitor_monitor-logs`.
+
+```bash
+# Inspect application logs from the container runtime
+docker compose logs -f service-monitor
+
+# View or manage named volumes
+docker volume ls
+docker compose exec service-monitor cat /app/logs/application.log
+```
+
+Stopping the container does not delete the named volume. Use `docker compose down -v` only when you also want to remove persistent log data.
 
 ## Docker Build Details
 
@@ -190,6 +220,7 @@ The Dockerfile uses a two-stage build:
 
 2. **Production stage**
    - Copies dependencies, package files, `src/`, and `public/`
+   - Creates `/app/logs` and grants it to the `node` user
    - Sets `NODE_ENV=production`
    - Runs as the non-root `node` user
    - Exposes port `3000`
@@ -204,7 +235,7 @@ docker build -t node-service-monitor:1.0 .
 Run it manually:
 
 ```bash
-docker run --rm --name service-monitor -p 8081:3000 --env-file .env node-service-monitor:1.0
+docker run --rm --name service-monitor -p 8081:3000 --env-file .env -v service-monitor-logs:/app/logs node-service-monitor:1.0
 ```
 
 ## API Reference
@@ -267,6 +298,27 @@ Example:
 curl http://localhost:3000/api/status
 ```
 
+## Application Logging
+
+The server writes timestamped entries to `/app/logs/application.log`. It records:
+
+- Server startup with the configured port
+- Incoming request methods and paths
+
+With Docker Compose, this directory is backed by the `monitor-logs` named volume. Read the log from inside the container:
+
+```bash
+docker compose exec service-monitor cat /app/logs/application.log
+```
+
+Follow Docker's service output:
+
+```bash
+docker compose logs -f service-monitor
+```
+
+For a local Node.js process, `/app/logs` is an absolute container-oriented path and is primarily intended for Docker deployments. Ensure the directory is writable if running the updated application outside a container.
+
 ## npm Scripts
 
 | Command | Description |
@@ -284,7 +336,7 @@ Docker Compose performs a health check every 30 seconds against:
 http://localhost:3000/health
 ```
 
-The check waits 10 seconds before its first run and allows 5 seconds for each response. Three consecutive failures mark the container unhealthy.
+The check waits 10 seconds before its first run and allows 5 seconds for each response. Two consecutive failures mark the container unhealthy.
 
 For Docker, the health check is executed inside the container rather than through the host port mapping.
 

@@ -360,3 +360,7 @@ Before rebuilding Docker, verify Compose settings:
 ```bash
 docker compose config
 ```
+
+## Application Screenshot
+
+![Node.js Service Monitor](screenshots/service-monitor-dashboard.jpg)

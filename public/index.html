@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Node Service Monitor</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+
+  <div class="dashboard">
+
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">N</div>
+        <div>
+          <h2>Service Monitor</h2>
+          <p>Infrastructure dashboard</p>
+        </div>
+      </div>
+
+      <span class="live-label">● LIVE MONITORING</span>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <p class="eyebrow">OVERVIEW</p>
+        <h1>System Overview</h1>
+        <p>Monitor your Node.js application in real time.</p>
+      </section>
+
+      <section class="status-card">
+        <div class="status-heading">
+          <span>Application Status</span>
+          <span id="status-badge" class="badge">Checking...</span>
+        </div>
+
+        <h2 id="status-text">Checking application health...</h2>
+        <p id="status-description">
+          Connecting to your Node.js server.
+        </p>
+      </section>
+
+      <section class="metrics">
+
+        <div class="metric-card">
+          <span class="metric-label">APPLICATION UPTIME</span>
+          <h2 id="uptime">--</h2>
+          <p>Time since application started</p>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">MEMORY USAGE</span>
+          <h2 id="memory">--</h2>
+          <p>Node.js process memory (RSS)</p>
+        </div>
+
+      </section>
+
+      <section class="details-card">
+        <h3>Service Information</h3>
+
+        <div class="detail-row">
+          <span>Service</span>
+          <strong>Node.js</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Environment</span>
+          <strong id="environment">--</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Application Port</span>
+          <strong id="port">--</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Last Updated</span>
+          <strong id="updated">--</strong>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      NODE SERVICE MONITOR · BUILT WITH NODE.JS & DOCKER
+    </footer>
+
+  </div>
+
+</body>
+</html>

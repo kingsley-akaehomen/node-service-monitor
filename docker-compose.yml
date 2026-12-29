@@ -1,0 +1,28 @@
+services:
+  service-monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: node-service-monitor:1.0
+
+    container_name: service-monitor
+
+    ports:
+      - "8081:3000"
+
+    env_file:
+      - .env
+
+    restart: unless-stopped
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
